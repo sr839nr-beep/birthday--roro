@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Surprise</title>
+
+<style>
+html, body{
+margin:0;
+padding:0;
+height:100%;
+overflow:hidden;
+background:#0b0010;
+font-family: monospace;
+}
+
+/* خلفية الماتريكس */
+canvas{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+z-index:0;
+}
+
+/* العد التنازلي */
+#count{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+font-size:20vw;
+color:#ff5fd1;
+text-shadow:0 0 20px #ff2fa8, 0 0 40px #b300ff;
+z-index:2;
+opacity:0;
+transition:0.3s;
+}
+
+/* الرسالة النهائية */
+#message{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+font-size:clamp(28px,6vw,80px);
+text-align:center;
+color:#ffd1f0;
+text-shadow:0 0 20px #ff4fd8, 0 0 50px #b300ff;
+z-index:2;
+opacity:0;
+transition:1s;
+}
+
+.show{ opacity:1 !important; }
+
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<div id="count"></div>
+
+<div id="message">
+Happy Birthday my roro 🎂❤️
+</div>
+
+<script>
+
+/* ========= MATRIX BACKGROUND ========= */
+
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+
+function resize(){
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+const chars = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%&*";
+const fontSize = 18;
+let columns = canvas.width / fontSize;
+let drops = Array.from({length: columns}, () => Math.random()*canvas.height);
+
+function draw(){
+
+ctx.fillStyle = "rgba(10,0,20,0.08)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+for(let i=0;i<drops.length;i++){
+
+let text = chars[Math.floor(Math.random()*chars.length)];
+
+let hue = 300 + Math.random()*60; // pink-purple
+ctx.fillStyle = `hsl(${hue},100%,65%)`;
+
+ctx.font = fontSize + "px monospace";
+
+ctx.fillText(text, i*fontSize, drops[i]);
+
+drops[i] += fontSize * 0.9;
+
+if(drops[i] > canvas.height){
+drops[i] = 0;
+}
+
+}
+
+requestAnimationFrame(draw);
+}
+
+draw();
+
+/* ========= COUNTDOWN + MESSAGE ========= */
+
+const count = document.getElementById("count");
+const msg = document.getElementById("message");
+
+function wait(ms){
+return new Promise(r=>setTimeout(r,ms));
+}
+
+async function start(){
+
+let nums = ["3","2","1"];
+
+for(let n of nums){
+
+count.textContent = n;
+count.classList.add("show");
+
+await wait(800);
+
+count.classList.remove("show");
+
+await wait(300);
+}
+
+/* بعد العد */
+msg.classList.add("show");
+
+}
+
+start();
+
+</script>
+
+</body>
+</html>
